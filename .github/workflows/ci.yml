@@ -65,7 +65,7 @@ jobs:
         run: |
           bad=0
           for c in $(git rev-list "$BASE..$HEAD"); do
-            git log -1 --format=%B "$c" | grep -q '^Signed-off-by: ' || { echo "::error::$c has no Signed-off-by"; bad=1; }
+            grep -q '^Signed-off-by: ' < <(git log -1 --format=%B "$c") || { echo "::error::$c has no Signed-off-by"; bad=1; }
           done
           exit $bad
 
@@ -88,7 +88,7 @@ jobs:
         id: changed
         run: |
           if [ "$EVENT" != "pull_request" ]; then echo "lean=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          if git diff --name-only "$BASE...$HEAD" | grep -qE '^(core/|Tenro/|Tenro\.lean|anomalous_archangel/|lakefile\.toml|lean-toolchain|tengoku\.pin|core\.lock|scripts/tengoku-setup\.sh|pyproject\.toml|\.github/workflows/ci\.yml)'; then
+          if grep -qE '^(core/|Tenro/|Tenro\.lean|anomalous_archangel/|lakefile\.toml|lean-toolchain|tengoku\.pin|core\.lock|scripts/tengoku-setup\.sh|pyproject\.toml|\.github/workflows/ci\.yml)' < <(git diff --name-only "$BASE...$HEAD"); then
             echo "lean=true" >> "$GITHUB_OUTPUT"
           else
             echo "lean=false" >> "$GITHUB_OUTPUT"; echo "No path that Lean builds or the gate reads is touched: the Tengoku build is skipped."
