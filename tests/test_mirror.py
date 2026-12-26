@@ -135,6 +135,29 @@ class Mirror(unittest.TestCase):
         with self.assertRaises(SystemExit):
             self.check("nothing")
 
+    def test_an_explicit_toolchain_bridge_matching_tracks_toml_is_accepted(self):
+        (self.upstream / "lean-toolchain").write_text("leanprover/lean4:v4.37.1\n")
+        (self.upstream / "tracks.toml").write_text(
+            'rolling_minors = 3\nhead = "leanprover/lean4:v4.37.1"\n'
+            'back_lenses = ["leanprover/lean4:v4.36.0", "leanprover/lean4:v4.35.0"]\n'
+        )
+        git(self.upstream, "add", "-A")
+        git(self.upstream, "commit", "-q", "-m", "v0.2-head")
+        git(self.upstream, "tag", "v0.2")
+        self.assertEqual(mirror.main(["sync", "v0.2"]), 0)
+        # Without explicit toolchain_bridge in core.lock, differing toolchains are refused:
+        self.assertEqual(self.check(), 1)
+        lock = json.loads(mirror.LOCK.read_text())
+        lock["toolchain_bridge"] = {
+            "tenro": "leanprover/lean4:v4.34.0-rc2",
+            "core": "leanprover/lean4:v4.37.1",
+        }
+        mirror.LOCK.write_text(json.dumps(lock, indent=2) + "\n")
+        self.assertEqual(self.check(), 0)
+        # An unapproved toolchain drift is still refused:
+        (self.tenro / "lean-toolchain").write_text("leanprover/lean4:v4.99.0\n")
+        self.assertEqual(self.check(), 1)
+
 
 if __name__ == "__main__":
     unittest.main()
