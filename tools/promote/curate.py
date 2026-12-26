@@ -192,6 +192,51 @@ def expand_api_roots(promoted_roots: set[str], all_available_constants: list[str
     return sorted(promoted_roots | extra)
 
 
+def consolidate_by_tawatur(
+    candidates: list[dict],
+    landmark_routes: list[dict],
+    budget: int,
+    max_routes: int = 3,
+) -> dict:
+    """Consolidate a large candidate pool into a compact Tengai Core of size `budget` by Tawatur (not raw popularity).
+
+    Preserves (1) `gold_pillar` (3/3) and `verified_tawatur` (2/3) landmark route footprints, (2) cross-topic bridges,
+    and (3) non-silo core vocabulary APIs before filling any remaining slots by citation count.
+    """
+    by_id = {c["id"]: c for c in candidates}
+    selected: list[str] = []
+    seen: set[str] = set()
+
+    def take(tid: str) -> None:
+        if tid in by_id and tid not in seen and len(selected) < budget:
+            seen.add(tid)
+            selected.append(tid)
+
+    ranked_landmarks = sorted(
+        landmark_routes,
+        key=lambda lm: (-min(max_routes, int(lm.get("route_count", 1))), str(lm.get("id", ""))),
+    )
+    for lm in ranked_landmarks:
+        if int(lm.get("route_count", 1)) >= 2:
+            take(lm["id"])
+            for dep in lm.get("union_footprint", []):
+                take(dep)
+
+    for c in sorted(candidates, key=lambda x: (-int(x.get("cites", 0)), str(x["id"]))):
+        if c.get("bridge"):
+            take(c["id"])
+
+    for c in sorted(candidates, key=lambda x: (bool(x.get("silo", False)), -int(x.get("cites", 0)), str(x["id"]))):
+        take(c["id"])
+
+    return {
+        "budget": budget,
+        "selected_count": len(selected),
+        "selected_ids": selected,
+        "dropped_count": max(0, len(candidates) - len(selected)),
+    }
+
+
 def extract_negative_seeds(cx_sweep_lines: list[str]) -> list[dict]:
     """Parse `Probes.lean` `cx-sweep` `rejected<TAB>theorem<TAB>hyp_index<TAB>values` lines into Negative-Math sharpness records."""
     seeds: list[dict] = []

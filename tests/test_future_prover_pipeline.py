@@ -123,6 +123,20 @@ class UnifiedCurateTests(unittest.TestCase):
         self.assertEqual(len(seeds), 1)
         self.assertEqual(seeds[0]["witness"], "n=21")
 
+    def test_consolidate_by_tawatur_beats_raw_silo_popularity(self):
+        cands = [
+            {"id": "silo_hot", "cites": 999, "bridge": False, "silo": True},
+            {"id": "bridge_x", "cites": 12, "bridge": True, "silo": False},
+            {"id": "pillar_dep", "cites": 8, "bridge": False, "silo": False},
+            {"id": "pillar_a", "cites": 25, "bridge": True, "silo": False},
+        ]
+        res = curate.consolidate_by_tawatur(
+            cands,
+            landmark_routes=[{"id": "pillar_a", "route_count": 3, "union_footprint": ["pillar_dep"]}],
+            budget=3,
+        )
+        self.assertEqual(res["selected_ids"], ["pillar_a", "pillar_dep", "bridge_x"])
+
 
 class SynthIntentBlueprintsAndMcpTests(unittest.TestCase):
     def test_100_pct_zero_identifier_intent_int8_vectors_blueprints_and_mcp(self):
