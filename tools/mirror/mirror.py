@@ -106,8 +106,20 @@ def check(hyp: str | None) -> int:
                 f"core/ is tree {have}, it must be {want} ({'the tag with hyp/' + hyp + '/core.patch' if hyp else 'the tag ' + lock['tag']}): `mirror.py sync {lock['tag']}` rewrites it"
             )
         tc_root, tc_core = ROOT / "lean-toolchain", CORE / "lean-toolchain"
-        if tc_root.is_file() and tc_core.is_file() and tc_root.read_text().strip() != tc_core.read_text().strip():
-            problems.append(f"lean-toolchain differs: tenro {tc_root.read_text().strip()}, core {tc_core.read_text().strip()}")
+        if tc_root.is_file() and tc_core.is_file():
+            r_tc, c_tc = tc_root.read_text().strip(), tc_core.read_text().strip()
+            if r_tc != c_tc:
+                bridge = lock.get("toolchain_bridge")
+                tracks = CORE / "tracks.toml"
+                ok_bridge = (
+                    isinstance(bridge, dict)
+                    and bridge.get("tenro") == r_tc
+                    and bridge.get("core") == c_tc
+                    and tracks.is_file()
+                    and f'head = "{c_tc}"' in tracks.read_text(encoding="utf-8")
+                )
+                if not ok_bridge:
+                    problems.append(f"lean-toolchain differs: tenro {r_tc}, core {c_tc}")
     if problems:
         for p in problems:
             print(f"::error::mirror: {p}")
