@@ -8,14 +8,11 @@ maxSynthPendingDepth = 3
 warningAsError = true
 
 # Tengoku, at the commit in tengoku.pin, with its compiled cache: scripts/tengoku-setup.sh puts it in .tengoku.
+# `core/` (Tengai, locked by core.lock + tools/mirror/mirror.py) tracks its own newest stable Lean toolchain (v4.37.1)
+# and builds in `core/` directly, so root `lake` stays on `.tengoku`'s pinned release toolchain without restarting via Elan.
 [[require]]
 name = "tengoku"
 path = ".tengoku"
-
-# The clean core, exactly (core.lock; tools/mirror/mirror.py). Tenro's overlay may import it; it never edits it.
-[[require]]
-name = "Tengai"
-path = "core"
 
 [[lean_lib]]
 name = "Tenro"
