@@ -1,1 +1,14 @@
-* @mikael-bashir
+# Standard content (Tenro/, core/ & core.lock locked to Tengai tags by mirror.py, tengoku*.pin attested via TENGOKU_VERIFY=require,
+# hyp/, drips/, docs/, curation/index/lens/harness/eval tools & tests) carries no owner so PRs flow on green blocking checks.
+# Sensitive paths (CI workflows, CODEOWNERS, release barrier, mirror/registry/archangel soundness gates, kernel tool proofs, build/setup config)
+# are owned solely by @mikaelbashir14096545 (never @mikael-bashir, which agents may drive).
+/.github/                           @mikaelbashir14096545
+/release-guard.toml                 @mikaelbashir14096545
+/tools/mirror/mirror.py             @mikaelbashir14096545
+/tools/registry/validate.py         @mikaelbashir14096545
+/anomalous_archangel/gate.py        @mikaelbashir14096545
+/anomalous_archangel/containment.py @mikaelbashir14096545
+/proofs/                            @mikaelbashir14096545
+/scripts/tengoku-setup.sh           @mikaelbashir14096545
+/lakefile.toml                      @mikaelbashir14096545
+/lean-toolchain                     @mikaelbashir14096545

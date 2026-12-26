@@ -18,9 +18,9 @@ on:
         type: boolean
         default: false
       latest_tengoku:
-        description: "Move tengoku.pin to the newest published cache first, so the drip sees the newest Tengoku"
+        description: "Move tengoku.pin to the newest published cache first (default false: stay strictly on the pinned Tengoku release)"
         type: boolean
-        default: true
+        default: false
 permissions: {}
 concurrency:
   group: drip
@@ -36,7 +36,7 @@ jobs:
     env:
       DRY: ${{ inputs.dry_run && 'true' || 'false' }}
       BUDGET: ${{ inputs.budget_usd || '8' }}
-      LATEST: ${{ inputs.latest_tengoku != false && 'true' || 'false' }}
+      LATEST: ${{ inputs.latest_tengoku == true && 'true' || 'false' }}
       TENGOKU_VERIFY: require
     steps:
       - name: Is there a token for the agents?
