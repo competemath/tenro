@@ -65,14 +65,30 @@ def admit(stored: list[dict], cand: dict, a: float, b: float, cap: int = CAP) ->
 def status(routes: list[dict], a: float, b: float, floor: int = 5) -> dict:
     substantial = [r for r in routes if len(r["footprint"]) >= floor]
     best: list[str] = []
-    for k in range(min(len(substantial), CAP), 2, -1):
+    for k in range(min(len(substantial), CAP), 1, -1):
         for group in itertools.combinations(substantial, k):
             if all(diverge(p, q, a, b) for p, q in itertools.combinations(group, 2)):
                 best = [r["name"] for r in group]
                 break
         if best:
             break
-    return {"tawatur": len(best) >= 3, "pairwise_divergent": best, "routes": len(routes), "with_substance": len(substantial)}
+    n_indep = len(best)
+    if n_indep >= 3:
+        tier = "gold_pillar"
+    elif n_indep >= 2:
+        tier = "verified_tawatur"
+    else:
+        tier = "foundational"
+    return {
+        "tawatur": n_indep >= 3,
+        "verified": n_indep >= 2,
+        "tier": tier,
+        "encourage_third": n_indep == 2,
+        "cap": CAP,
+        "pairwise_divergent": best,
+        "routes": len(routes),
+        "with_substance": len(substantial),
+    }
 
 
 def calibrate(pairs: list[tuple[float, float, str]], step: float = 0.01) -> dict:

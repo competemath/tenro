@@ -74,8 +74,15 @@ class Status(unittest.TestCase):
         self.assertEqual(s["pairwise_divergent"], ["r1", "r2", "r3"])
 
     def test_two_routes_or_a_copy_do_not_make_it(self):
-        self.assertFalse(A.status([R1, R2], 0.5, 0.5)["tawatur"])
-        self.assertFalse(A.status([R1, R2, ALIAS], 0.5, 0.5)["tawatur"])
+        s2 = A.status([R1, R2], 0.5, 0.5)
+        self.assertFalse(s2["tawatur"])
+        self.assertTrue(s2["verified"])
+        self.assertEqual(s2["tier"], "verified_tawatur")
+        self.assertTrue(s2["encourage_third"])
+        s_copy = A.status([R1, R2, ALIAS], 0.5, 0.5)
+        self.assertFalse(s_copy["tawatur"])
+        self.assertTrue(s_copy["verified"])
+        self.assertEqual(A.status([R1, R2, R3], 0.5, 0.5)["tier"], "gold_pillar")
 
     def test_substance_floor(self):
         tiny = route("tiny", {"t1", "t2"}, {"w1"})
