@@ -1,0 +1,37 @@
+# Curated deliberate general-mathematics slices of Tengoku v2.0.0 for seamless mounting into Tengai Modes.
+# Built into an LCA-layered `TengaiData` pack (`TengaiData.Foundation` + `TengaiData.Topic.<Slice>`)
+# by `tools/promote/deliberate_slices.py` so any subset of slices loads simultaneously alongside
+# `Tengai.Modes.*` and `TengaiSolver` with zero constant collisions and < 0.25s session load overhead.
+
+max_net_import_s = 0.25
+relocation_prefix = "_tengoku_bf"
+
+[slice.AlgebraRingsLinear]
+description = "Groups, rings, fields, polynomials, matrices, and linear algebra foundations"
+keywords = ["ring", "field", "group", "polynomial", "matrix", "linear", "module", "ideal", "homomorphism"]
+module_prefixes = ["Mathlib.Algebra", "Mathlib.LinearAlgebra", "Mathlib.GroupTheory", "Mathlib.RingTheory", "Tengoku.Algolean"]
+
+[slice.NumberTheoryPrimes]
+description = "Divisibility, primes, modular congruences, arithmetic functions, and Diophantine equations"
+keywords = ["prime", "divisibility", "totient", "legendre", "quadratic", "diophantine", "congruence", "zeta"]
+module_prefixes = ["Mathlib.NumberTheory", "Mathlib.Data.ZMod", "Mathlib.Data.Nat.Prime", "Tengoku.Aintlib"]
+
+[slice.CombinatoricsGraphs]
+description = "Finite sets, bijections, extremal combinatorics, ramsey/packing bounds, and graph theory"
+keywords = ["finset", "graph", "clique", "bipartite", "matching", "ramsey", "generating", "partition"]
+module_prefixes = ["Mathlib.Combinatorics", "Mathlib.Data.Finset", "Mathlib.Data.Fintype", "Tengoku.AddCombi"]
+
+[slice.AnalysisInequalities]
+description = "Ordered fields, norms, convexity, sequences, limits, and analytic inequalities"
+keywords = ["norm", "banach", "hilbert", "limit", "continuous", "derivative", "integral", "holder", "minkowski"]
+module_prefixes = ["Mathlib.Analysis", "Mathlib.Topology.MetricSpace", "Tengoku.Absorptioncutoff"]
+
+[slice.GeometryTopology]
+description = "Affine and Euclidean geometry, metric spaces, compactness, and connectedness"
+keywords = ["euclidean", "affine", "simplex", "manifold", "compact", "connected", "homeomorphism", "angle"]
+module_prefixes = ["Mathlib.Geometry", "Mathlib.Topology", "Tengoku.AclGeom", "Tengoku.Barbier"]
+
+[slice.LogicOrderSets]
+description = "Set algebra, functions, equivalence relations, partial orders, and complete lattices"
+keywords = ["lattice", "supremum", "infimum", "galois", "bijection", "surjective", "injective", "cardinal"]
+module_prefixes = ["Mathlib.Order", "Mathlib.Data.Set", "Mathlib.Logic", "Tengoku.Azurite"]
