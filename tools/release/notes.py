@@ -55,6 +55,9 @@ def gates(m: dict) -> list[str]:
     nanoda = checks.get("nanoda")
     if nanoda is not None and nanoda.get("status") != "ok":
         problems.append(f"the independent kernel (nanoda) did not accept the layers: {nanoda.get('status')!r}")
+    warrant = checks.get("warrant")
+    if warrant is not None and warrant.get("status") != "ok":
+        problems.append(f"the independent kernel (warrant) did not accept the layers: {warrant.get('status')!r}")
     attribution = m.get("attribution")
     if attribution is None:
         problems.append("the manifest has no attribution")
@@ -125,6 +128,12 @@ def notes_md(m: dict, tag: str, run: str, archive_bytes: int, archive_sha256: st
             f"- **an independent kernel** (nanoda, which shares no code with Lean) accepted the layers read back out of their `.olean` files and exported again: {nanoda['declarations']:,} declarations. "
             "A theorem stands as an axiom of its type there, so what it checks is every other declaration (the definitions, the inductive types, Lean core's) given those statements;"
         )
+    warrant = checks.get("warrant")
+    if warrant:
+        lines.append(
+            f"- **an independent kernel** (warrant, an OCaml Lean 4 kernel that shares no code with Lean) accepted the layers read back out of their `.olean` files and exported again: {warrant['declarations']:,} declarations. "
+            "A theorem stands as an axiom of its type there, so what it checks is every other declaration (the definitions, the inductive types, Lean core's) given those statements;"
+        )
     if ext:
         lines.append(
             f"- extension entries put back in {ext['layers']} layers: {ext['instances']:,} instances, {ext['classes']:,} classes, {ext['structures']:,} structures, {ext['projections']:,} projection functions, "
@@ -150,7 +159,7 @@ def notes_md(m: dict, tag: str, run: str, archive_bytes: int, archive_sha256: st
     lines += [
         "",
         "**What was not checked.** "
-        + ("A" if nanoda else "An independent kernel over the layers; a")
+        + ("A" if (nanoda or warrant) else "An independent kernel over the layers; a")
         + " prover or a Leak environment on it; it holds the statements the libraries' statements reach, not the seed's (Mathlib's) other lemmas.",
         "",
         "**Made from.** " + ", ".join(f"{k} `{v}`" for k, v in sorted(pins.items())) + f" (workflow run {run}).",
