@@ -49,6 +49,19 @@ def read_json(path: Path):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
 
+def warrant_check(report: dict | None) -> dict | None:
+    """what OCaml WARRANT (`warrant --report`) wrote: None when absent, else status, declarations, constants and axioms"""
+    if report is None:
+        return None
+    verdict = report.get("verdict")
+    return {
+        "status": "ok" if verdict == "accepted" else str(verdict or "FAILED"),
+        "declarations": report.get("declarations_checked"),
+        "constants": report.get("constants_admitted"),
+        "axioms": report.get("axioms_declared"),
+    }
+
+
 def axioms_check(text: str, names: list[str]) -> dict | None:
     """what `#print axioms` said of every sampled theorem: None when there is no output, else the union and whether it stays inside the standard three"""
     if not text.strip():
@@ -79,6 +92,7 @@ def build(d: Path, export: Path | None, olean: Path | None, pins: dict[str, str]
     ext = raw.get("ext") if raw else None
     empty, with_sample = read_json(d / "import-empty.json"), read_json(d / "import-sample.json")
     ids = read_json(d / "statement-ids.json")
+    warrant = read_json(d / "warrant.report.json")
     nanoda_status = (d / "nanoda.status").read_text(encoding="utf-8").strip() if (d / "nanoda.status").exists() else None
     declared = (
         re.findall(r"Checked (\d+) declarations with no errors", (d / "nanoda.out").read_text(encoding="utf-8"))
@@ -102,6 +116,7 @@ def build(d: Path, export: Path | None, olean: Path | None, pins: dict[str, str]
             "nanoda": {"status": nanoda_status, "declarations": int(declared[-1])}
             if nanoda_status and declared
             else ({"status": nanoda_status, "declarations": None} if nanoda_status else None),
+            **({"warrant": warrant_check(warrant)} if warrant is not None else {}),
             "statement_ids": None
             if ids is None
             else {
@@ -197,6 +212,7 @@ def build_layers(
         else []
     )
     ids = read_json(d / "statement-ids-layers.json")
+    warrant_layers = read_json(d / "warrant-layers.report.json")
     load = read_json(d / "layers-load.json")
     faithful = read_json(d / "faithful.json")
     attribution = read_json(d / "attribution.json")
@@ -256,6 +272,7 @@ def build_layers(
                 "ok": ext_faithful["ok"],
             },
             "nanoda": {"status": status, "declarations": int(declared[-1]) if declared else None} if status else None,
+            **({"warrant": warrant_check(warrant_layers)} if warrant_layers is not None else {}),
             "statement_ids": None
             if ids is None
             else {
